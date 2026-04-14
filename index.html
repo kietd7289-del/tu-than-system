@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>TỬ THẦN SYSTEM</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:black;
+    text-align:center;
+    color:white;
+}
+.rainbow{
+    font-size:28px;
+    font-weight:bold;
+    background:linear-gradient(90deg,red,orange,yellow,green,cyan,blue,purple);
+    background-size:400%;
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    animation:rainbow 5s linear infinite;
+}
+@keyframes rainbow{
+    0%{background-position:0%}
+    100%{background-position:400%}
+}
+input,select{
+    padding:10px;
+    margin:5px;
+    border:none;
+    border-radius:10px;
+    background:#111;
+    color:white;
+}
+button{
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    background:linear-gradient(45deg,red,blue);
+    color:white;
+    font-weight:bold;
+}
+.result{
+    margin-top:15px;
+    padding:15px;
+    background:#111;
+    border-radius:10px;
+    display:inline-block;
+    text-align:left;
+    box-shadow:0 0 15px #0ff;
+}
+.list{
+    background:#111;
+    width:70%;
+    margin:auto;
+    border-radius:10px;
+    max-height:120px;
+    overflow:auto;
+}
+.item{padding:8px;cursor:pointer;}
+.item:hover{background:#222;}
+.bar{width:80%;height:8px;background:#222;margin:10px auto;}
+.fill{height:100%;width:0%;background:linear-gradient(90deg,red,blue,cyan);}
+</style>
+</head>
+
+<body>
+
+<h2 class="rainbow">💀 TỬ THẦN SYSTEM 💀</h2>
+
+<input id="phone" placeholder="Nhập tên máy..." oninput="suggest()">
+<div id="list" class="list"></div>
+
+<br>
+
+<select id="gun">
+<optgroup label="AR">
+<option value="ak">AK47</option>
+<option value="scar">SCAR</option>
+<option value="xm8">XM8</option>
+<option value="m4a1">M4A1</option>
+<option value="groza">GROZA</option>
+<option value="famas">FAMAS</option>
+<option value="an94">AN94</option>
+</optgroup>
+<optgroup label="SMG">
+<option value="mp40">MP40</option>
+<option value="mp5">MP5</option>
+<option value="ump">UMP</option>
+<option value="vector">VECTOR</option>
+<option value="p90">P90</option>
+</optgroup>
+<optgroup label="SHOTGUN">
+<option value="m1014">M1014</option>
+<option value="m1887">M1887</option>
+<option value="mag7">MAG-7</option>
+<option value="spas12">SPAS12</option>
+</optgroup>
+<optgroup label="SNIPER">
+<option value="awm">AWM</option>
+<option value="kar98k">KAR98K</option>
+<option value="m82b">M82B</option>
+</optgroup>
+<optgroup label="LMG">
+<option value="m249">M249</option>
+<option value="kord">KORD</option>
+</optgroup>
+<optgroup label="PISTOL">
+<option value="g18">G18</option>
+<option value="m500">M500</option>
+<option value="desert">DESERT EAGLE</option>
+</optgroup>
+<optgroup label="SPECIAL">
+<option value="crossbow">CROSSBOW</option>
+<option value="grenade">GRENADE</option>
+<option value="launcher">LAUNCHER</option>
+</optgroup>
+</select>
+
+<br>
+
+<button onclick="start()">KÍCH HOẠT TỬ THẦN</button>
+
+<div class="bar"><div class="fill" id="fill"></div></div>
+<div class="result" id="output"></div>
+
+<script>
+
+const phones=[
+"iphone 11","iphone 12","iphone 13","iphone 14","iphone 15",
+"samsung a12","samsung s23","redmi note 10","oppo a54","vivo y20","rog phone 5"
+];
+
+function sim(a,b){
+let s=0;
+for(let i=0;i<Math.min(a.length,b.length);i++){
+if(a[i]==b[i]) s++;
+}
+return s;
+}
+
+function suggest(){
+let v=phone.value.toLowerCase();
+list.innerHTML="";
+if(!v) return;
+
+phones.sort((a,b)=>sim(b,v)-sim(a,v)).slice(0,5).forEach(p=>{
+let d=document.createElement("div");
+d.className="item";
+d.innerText=p;
+d.onclick=()=>{phone.value=p;list.innerHTML="";}
+list.appendChild(d);
+});
+}
+
+function ram(n){
+if(n.includes("rog")) return 16;
+if(n.includes("iphone")) return 6;
+return 4;
+}
+
+function start(){
+let name=phone.value.toLowerCase();
+if(!name){out("⚠️ Nhập máy");return;}
+
+let best=phones[0],max=0;
+phones.forEach(p=>{
+let sc=sim(name,p);
+if(sc>max){max=sc;best=p;}
+});
+
+let w=0;
+let i=setInterval(()=>{
+w+=5;fill.style.width=w+"%";
+if(w>=100){clearInterval(i);scan(best);}
+},50);
+}
+
+function scan(name){
+let r=ram(name);
+let gun=document.getElementById("gun").value;
+
+let s;
+
+// base theo máy
+if(name.includes("iphone 11")){
+s={dpi:720,look:185,red:175,x2:165,x4:155,sniper:145,free:175};
+}
+else if(name.includes("iphone 12")){
+s={dpi:700,look:180,red:170,x2:160,x4:150,sniper:140,free:170};
+}
+else if(name.includes("iphone 15")){
+s={dpi:640,look:165,red:155,x2:145,x4:135,sniper:125,free:155};
+}
+else if(name.includes("rog")){
+s={dpi:620,look:155,red:145,x2:135,x4:125,sniper:115,free:145};
+}
+else{
+s={dpi:720,look:190,red:180,x2:170,x4:160,sniper:150,free:180};
+}
+
+// súng
+let tip="Kéo nhẹ";
+
+if(gun=="mp40"){s.dpi+=30;s.red+=15;s.look+=10;tip="Kéo nhanh";}
+if(gun=="awm"){s.dpi-=50;s.sniper-=15;tip="Ngắm chuẩn";}
+if(gun=="m1887"){s.dpi+=50;s.red+=25;tip="Flick nhanh";}
+
+// 🔥 FIX DPI KHÔNG BỊ KHÓA
+for(let k in s){
+if(k!="dpi"){
+if(s[k]>200) s[k]=200;
+if(s[k]<0) s[k]=0;
+}
+}
+
+out(`
+💀 TỬ THẦN KÍCH HOẠT 💀<br><br>
+📱 ${name}<br>
+ ${r}GB RAM<br><br>
+ ${gun.toUpperCase()}<br>
+⚡ DPI: ${s.dpi}<br><br>
+
+ Nhìn xung quanh: ${s.look}<br>
+ Ống ngắm hồng tâm: ${s.red}<br>
+ Ống ngắm 2x: ${s.x2}<br>
+ Ống ngắm 4x: ${s.x4}<br>
+ Ống ngắm súng ngắm: ${s.sniper}<br>
+ Nút camera tự do: ${s.free}<br><br>
+
+ ${tip}
+`);
+}
+
+function out(t){
+output.innerHTML=t;
+}
+
+</script>
+
+</body>
+</html>
